@@ -9,7 +9,10 @@
 # Usage:
 #   LIST=$CURRENT_SNAPSHOT/to_download.csv     # or species_latest_accessions.csv for everything
 #   N=$(( $(wc -l < "$LIST") - 1 ))
-#   sbatch --array=1-"$N"%25 --export=ALL,ACCESSION_LIST="$LIST" download_vgp_array.sh
+#   for (( OFFSET=0; OFFSET<N; OFFSET+=1000 )); do
+#     SIZE=$(( N - OFFSET < 1000 ? N - OFFSET : 1000 ))
+#     sbatch --array=1-"$SIZE"%25 --export=ALL,ACCESSION_LIST="$LIST",OFFSET="$OFFSET" download_vgp_array.sh
+#   done
 
 set -euo pipefail
 
@@ -33,8 +36,10 @@ mkdir -p "$GENOME_DIR"
 mkdir -p "$GENOME_DIR/slurm_logs"
 
 # ---- fetch the (headerless) line corresponding to this array index ----
-# array task 1 => CSV line 2 (skip header)
-LINE_NUM=$((SLURM_ARRAY_TASK_ID + 1))
+# array task 1 => CSV line 2 (skip header). OFFSET shifts the window so lists longer
+# than the cluster's max array size (biowulf: 1000) can be split into chunks.
+OFFSET="${OFFSET:-0}"
+LINE_NUM=$((SLURM_ARRAY_TASK_ID + OFFSET + 1))
 LINE="$(sed -n "${LINE_NUM}p" "$ACCESSION_LIST" || true)"
 
 if [[ -z "${LINE}" ]]; then
@@ -72,7 +77,7 @@ mkdir -p "$OUTDIR"
 
 ZIPFILE="${OUTDIR}/${ACCESSION}.zip"
 
-echo "=== Task ${SLURM_ARRAY_TASK_ID}: ${SPECIES_NAME} -> ${ACCESSION}"
+echo "=== Task ${SLURM_ARRAY_TASK_ID} (+${OFFSET}): ${SPECIES_NAME} -> ${ACCESSION}"
 echo "Downloading: ${FILES_TO_DOWNLOAD}"
 datasets download genome accession "${ACCESSION}" \
   --include "${FILES_TO_DOWNLOAD}" \
