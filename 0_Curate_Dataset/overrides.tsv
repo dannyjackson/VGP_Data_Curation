@@ -1,0 +1,14 @@
+# Species<TAB>Accession<TAB>Reason
+# Applied by vgp_snapshot.py --overrides on every run; each one shows up as OVERRIDE(reason) in genome_versions.tsv.
+# Ported from the manual fixes in SexChromosomeVGP/0_Curate_Dataset/0_Download_VGP_phase1_genomes.md.
+# Panthera onca (hap swap) and Anniella stebbinsi (chromosome-level GCA) are already fixed in the Phase 1+ sheet, so they are not needed.
+# The six below replaced scaffold-level RefSeq genomes with the chromosome-level GenBank genome.
+# vgp_snapshot.py now also does this automatically (GCF_LOWER_LEVEL flag); these rows keep the old choice explicit.
+# NOTE: Accession can be a full accession (pinned; flagged OVERRIDE_OUTDATED if NCBI has a newer version)
+#   or just GCA / GCF, meaning "always the latest GCA / GCF for this species".
+Rousettus_aegyptiacus	GCA	RefSeq is scaffold-level, use chromosome-level GenBank
+Molossus_molossus	GCA	RefSeq is scaffold-level, use chromosome-level GenBank
+Monodon_monoceros	GCA	RefSeq is scaffold-level, use chromosome-level GenBank
+Myotis_myotis	GCA	RefSeq is scaffold-level, use chromosome-level GenBank
+Phascolarctos_cinereus	GCA	RefSeq is scaffold-level, use chromosome-level GenBank
+Pipistrellus_kuhlii	GCA	RefSeq is scaffold-level, use chromosome-level GenBank
